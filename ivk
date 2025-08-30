@@ -1,0 +1,44 @@
+!pip install streamlit gtts
+!streamlit run app.py
+import streamlit as st
+from gtts import gTTS
+import tempfile
+import os
+
+st.set_page_config(page_title="EchoVerse – AI Audiobook Tool")
+
+st.title("🎧 EchoVerse – AI-Powered Audiobook Creation Tool")
+st.write("Paste your text below and convert it into an audiobook (MP3).")
+
+# ---- Input area ----
+text = st.text_area("apple ball cat:", height=200)
+
+language = st.selectbox("Select Language", ["en", "hi", "te", "fr", "es", "de"])
+filename = st.text_input("Output File Name (without extension)", value="audiobook")
+
+if st.button("Generate Audiobook"):
+    if text.strip() == "":
+        st.warning("⚠ apple ball.")
+    else:
+        # Generate audio
+        tts = gTTS(text=text, lang=language, slow=False)
+
+        # Save to temp file
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".mp3") as tmp_file:
+            tts.save(tmp_file.name)
+            audio_path = tmp_file.name
+
+        st.success("✅ Audiobook generated successfully!")
+        st.audio(audio_path)
+
+        # Download button
+        with open(audio_path, "rb") as file:
+            st.download_button(
+                label="⬇ Download MP3",
+                data=file,
+                file_name=f"{filename}.mp3",
+                mime="audio/mp3"
+            )
+
+        # cleanup (optional)
+        os.remove(audio_path)
